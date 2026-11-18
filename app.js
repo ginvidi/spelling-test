@@ -51,8 +51,33 @@ const TERMS = [
         name: "Autumn 2",
         weeks: [
           {
-            name: "Week 1",
+            name: "Week 1 (test 02/11)",
             spelling: "reaction, reappear, rebound, redecorate, redo, refresh, replay, return, revenge, review",
+            exception: "",
+          },
+          {
+            name: "Week 2 (test 09/11)",
+            spelling: "disappoint, disobey, disappear, disapprove, disable, dislike, dislocate, disadvantage, dislodge, disagree",
+            exception: "",
+          },
+          {
+            name: "Week 3 (test 16/11)",
+            spelling: "mistake, mislead, misbehave, misspell, misplace, misread, mistrust, misunderstanding, misuse, mislaid",
+            exception: "",
+          },
+          {
+            name: "Week 4 (test 23/11)",
+            spelling: "developing, developed, limiting, covering, limited, gardening, gardener, covered, listening, listened",
+            exception: "",
+          },
+          {
+            name: "Week 5 (test 30/11)",
+            spelling: "forgetting, forgotten, beginning, propelled, preferred, permitted",
+            exception: "",
+          },
+          {
+            name: "Week 6 (test 07/12)",
+            spelling: "centre, disappear, heart, minute, regular, decide, early, learn, notice, therefore",
             exception: "",
           },
         ],
