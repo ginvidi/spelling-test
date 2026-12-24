@@ -87,7 +87,41 @@ const TERMS = [
   {
     name: "Spring term",
     halves: [
-      { name: "Spring 1", weeks: [] },
+      {
+        name: "Spring 1",
+        weeks: [
+          {
+            name: "Week 1 (test 08/01)",
+            spelling: "straight, painter, fainted, waist, strainer, chained, claimed, failure, snail, waiter",
+            exception: "",
+          },
+          {
+            name: "Week 2 (test 15/01)",
+            spelling: "vein, weigh, eight, neighbour, sleigh, reign, freight, reins, veil, eighteen",
+            exception: "",
+          },
+          {
+            name: "Week 3 (test 22/01)",
+            spelling: "obey, prey, convey, survey, grey, osprey, disobey, they, surveyor, conveyor",
+            exception: "",
+          },
+          {
+            name: "Week 4 (test 29/01)",
+            spelling: "calmly, exactly, deadly, bravely, boldly, gladly, deeply, clearly, hourly, quickly",
+            exception: "",
+          },
+          {
+            name: "Week 5 (test 05/02)",
+            spelling: "grate, great, groan, grown, main, mane, meet, meat, missed, mist",
+            exception: "",
+          },
+          {
+            name: "Week 6 (test 12/02)",
+            spelling: "build, describe, imagine, library, natural, ordinary, promise, recent, suppose, weight",
+            exception: "",
+          },
+        ],
+      },
       { name: "Spring 2", weeks: [] },
     ],
   },
