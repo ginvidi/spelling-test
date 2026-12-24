@@ -29,7 +29,7 @@
 
     <section class="card">
       <h2>Preset word lists</h2>
-      <p class="hint">Open a term, tick one or more weeks, choose the word types, then load them. Greyed-out weeks don't have words yet.</p>
+      <p class="hint">Open a term, tick one or more weeks, choose the word types, then load them. Greyed-out weeks don't have words yet. Tap <strong>i</strong> to see what a week is about.</p>
       <div id="weeks"></div>
       <div class="actions">
         <button id="allWeeks" type="button" class="secondary small">All weeks</button>
@@ -87,6 +87,19 @@
       <ol id="answers"></ol>
     </section>
   </main>
+
+  <div id="groupTip" class="group-tip" role="tooltip" aria-labelledby="groupTipWeek" hidden>
+    <div class="group-tip-box">
+      <button id="groupTipX" type="button" class="group-tip-x" aria-label="Close">&times;</button>
+      <p id="groupTipWeek" class="group-tip-week"></p>
+      <p id="groupTipText" class="group-tip-text"></p>
+      <div class="group-tip-words">
+        <p class="group-tip-label">Spelling words</p>
+        <ul id="groupTipWords"></ul>
+      </div>
+      <button id="groupTipClose" type="button" class="group-tip-close">Close</button>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

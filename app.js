@@ -17,31 +17,37 @@ const TERMS = [
         weeks: [
           {
             name: "Week 1 (test 14/09)",
+            group: "Words where the digraph 'ou' makes an /ow/ sound",
             spelling: "mouth, sprout, around, sound, spout, ouch, hound, trout, found, proud",
             exception: "after, again, because, first, house",
           },
           {
             name: "Week 2 (test 21/09)",
+            group: "Words where the digraph 'ou' makes an /u/ sound",
             spelling: "touch, double, country, trouble, young, cousin, enough, couple, encourage, flourish",
             exception: "laugh, little, night, there, their",
           },
           {
             name: "Week 3 (test 28/09)",
+            group: "Words where 'y' makes an /i/ sound",
             spelling: "symbol, gym, myth, synonym, Egypt, lyrics, pyramid, system, mystery, gymnastics",
             exception: "these, three, water, where, would",
           },
           {
             name: "Week 4 (test 05/10)",
+            group: "Words with the suffix '-ure'",
             spelling: "treasure, measure, leisure, pleasure, pressure, exposure, enclosure, closure, disclosure, composure",
             exception: "because, laugh, where, house, little",
           },
           {
             name: "Week 5 (test 12/10)",
+            group: "Words ending in '-ure'",
             spelling: "adventure, future, picture, nature, creature, furniture, capture, sculpture, fracture, mixture",
             exception: "again, there, these, would, night",
           },
           {
             name: "Week 6 (test 19/10)",
+            group: "Challenge Words 3.6",
             spelling: "actual, bicycle, answer, circle, earth, enough, island, fruit, often, popular",
             exception: "first, their, water, three, after",
           },
@@ -52,31 +58,37 @@ const TERMS = [
         weeks: [
           {
             name: "Week 1 (test 02/11)",
+            group: "Words with the prefix 're-'",
             spelling: "reaction, reappear, rebound, redecorate, redo, refresh, replay, return, revenge, review",
             exception: "after, laugh, these, again, little",
           },
           {
             name: "Week 2 (test 09/11)",
+            group: "Words with the prefix 'dis-'",
             spelling: "disappoint, disobey, disappear, disapprove, disable, dislike, dislocate, disadvantage, dislodge, disagree",
             exception: "three, because, night, water, first",
           },
           {
             name: "Week 3 (test 16/11)",
+            group: "Words with the prefix 'mis-'",
             spelling: "mistake, mislead, misbehave, misspell, misplace, misread, mistrust, misunderstanding, misuse, mislaid",
             exception: "there, where, house, their, would",
           },
           {
             name: "Week 4 (test 23/11)",
+            group: "Words where -ing, -er and -ed are added to multisyllabic words",
             spelling: "developing, developed, limiting, covering, limited, gardening, gardener, covered, listening, listened",
             exception: "after, again, because, first, house",
           },
           {
             name: "Week 5 (test 30/11)",
+            group: "Words where -ing, -en and -ed are added to multisyllabic words",
             spelling: "forgetting, forgotten, beginning, propelled, preferred, permitted, regretting, committed, forbidden, equipped",
             exception: "laugh, little, night, there, their",
           },
           {
             name: "Week 6 (test 07/12)",
+            group: "Challenge Words 3.12",
             spelling: "centre, disappear, heart, minute, regular, decide, early, learn, notice, therefore",
             exception: "first, their, water, three",
           },
@@ -92,31 +104,37 @@ const TERMS = [
         weeks: [
           {
             name: "Week 1 (test 08/01)",
+            group: "Words with the digraph 'ai' and the tetragraph 'aigh'",
             spelling: "straight, painter, fainted, waist, strainer, chained, claimed, failure, snail, waiter",
             exception: "",
           },
           {
             name: "Week 2 (test 15/01)",
+            group: "Words with the digraph 'ei' and the tetragraph 'eigh'",
             spelling: "vein, weigh, eight, neighbour, sleigh, reign, freight, reins, veil, eighteen",
             exception: "",
           },
           {
             name: "Week 3 (test 22/01)",
+            group: "Words where the digraph 'ey' makes an /ai/ sound",
             spelling: "obey, prey, convey, survey, grey, osprey, disobey, they, surveyor, conveyor",
             exception: "",
           },
           {
             name: "Week 4 (test 29/01)",
+            group: "Words with the suffix '-ly'",
             spelling: "calmly, exactly, deadly, bravely, boldly, gladly, deeply, clearly, hourly, quickly",
             exception: "",
           },
           {
             name: "Week 5 (test 05/02)",
+            group: "Words that are homophones",
             spelling: "grate, great, groan, grown, main, mane, meet, meat, missed, mist",
             exception: "",
           },
           {
             name: "Week 6 (test 12/02)",
+            group: "Challenge Words 3.18",
             spelling: "build, describe, imagine, library, natural, ordinary, promise, recent, suppose, weight",
             exception: "",
           },
@@ -215,7 +233,7 @@ function makeAccordion(title, open) {
   return details;
 }
 
-function makeWeekChip(week, value, number) {
+function makeWeekChip(week, value, number, halfName) {
   const label = document.createElement("label");
   label.title = week ? week.name : "No words yet";
 
@@ -228,7 +246,86 @@ function makeWeekChip(week, value, number) {
   span.textContent = `Week ${number}`;
 
   label.append(input, span);
-  return label;
+  if (!week || !week.group) return label;
+
+  // The info button sits outside the label so tapping it doesn't tick the week.
+  const chip = document.createElement("div");
+  chip.className = "chip";
+  const info = document.createElement("button");
+  info.type = "button";
+  info.className = "info";
+  info.textContent = "i";
+  info.dataset.week = `${halfName} · Week ${number}`;
+  info.dataset.group = week.group;
+  info.dataset.words = week.spelling;
+  info.setAttribute("aria-label", `What week ${number} is about`);
+  info.setAttribute("aria-expanded", "false");
+  chip.append(label, info);
+  return chip;
+}
+
+// ---------- Group tooltip ----------
+
+// Phones get a pop-up over the whole screen; wider screens get a speech
+// bubble under the button, with its arrow pointing at that week.
+const phoneScreen = window.matchMedia("(max-width: 600px)");
+let tipOwner = null;
+
+function hideTip() {
+  if (!tipOwner) return;
+  const owner = tipOwner;
+  owner.setAttribute("aria-expanded", "false");
+  tipOwner = null;
+  $("groupTip").hidden = true;
+  document.documentElement.classList.remove("tip-open");
+  if ($("groupTip").classList.contains("sheet")) owner.focus();
+}
+
+function showTip(button) {
+  const tip = $("groupTip");
+  const sheet = phoneScreen.matches;
+  tipOwner = button;
+  button.setAttribute("aria-expanded", "true");
+  $("groupTipWeek").textContent = button.dataset.week;
+  $("groupTipText").textContent = button.dataset.group;
+  tip.classList.toggle("sheet", sheet);
+  tip.setAttribute("role", sheet ? "dialog" : "tooltip");
+  tip.style.left = tip.style.top = "";
+  tip.hidden = false;
+
+  if (sheet) {
+    // The pop-up has room for the week's spelling words (not the exception words).
+    const list = $("groupTipWords");
+    list.innerHTML = "";
+    splitList(button.dataset.words).forEach((w) => {
+      const li = document.createElement("li");
+      li.textContent = w;
+      list.appendChild(li);
+    });
+    tip.querySelector(".group-tip-box").scrollTop = 0;
+    // The page behind the pop-up shouldn't scroll.
+    document.documentElement.classList.add("tip-open");
+    $("groupTipX").focus({ preventScroll: true });
+    return;
+  }
+
+  // Below the button, kept inside the screen edges.
+  const rect = button.getBoundingClientRect();
+  const centre = rect.left + rect.width / 2;
+  const width = tip.offsetWidth;
+  const left = Math.min(
+    Math.max(8, centre - width / 2),
+    document.documentElement.clientWidth - width - 8,
+  );
+  tip.style.left = `${left + window.scrollX}px`;
+  tip.style.top = `${rect.bottom + window.scrollY + 12}px`;
+  tip.style.setProperty("--arrow-x", `${centre - left}px`);
+}
+
+function toggleTip(button) {
+  const same = tipOwner === button;
+  hideTip();
+  if (!same) showTip(button);
 }
 
 // The newest half term with words starts open.
@@ -247,7 +344,7 @@ function renderWeeks() {
       chips.className = "chips";
       const total = Math.max(WEEKS_PER_HALF, half.weeks.length);
       for (let w = 0; w < total; w++) {
-        chips.appendChild(makeWeekChip(half.weeks[w], `${t}.${h}.${w}`, w + 1));
+        chips.appendChild(makeWeekChip(half.weeks[w], `${t}.${h}.${w}`, w + 1, half.name));
       }
       halfBox.appendChild(chips);
       termBox.appendChild(halfBox);
@@ -543,6 +640,19 @@ function init() {
   });
 
   $("weeks").addEventListener("change", updateWeekCounts);
+  document.addEventListener("click", (e) => {
+    const info = e.target.closest(".info");
+    if (info) toggleTip(info);
+    else if (!e.target.closest(".group-tip-box")) hideTip();
+  });
+  $("groupTipClose").addEventListener("click", hideTip);
+  $("groupTipX").addEventListener("click", hideTip);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
+  // The bubble's position goes stale on resize. The phone pop-up fits any size,
+  // and phones resize whenever the address bar slides in or out.
+  window.addEventListener("resize", () => {
+    if (!$("groupTip").classList.contains("sheet")) hideTip();
+  });
   $("allWeeks").addEventListener("click", () => setAllWeeks(true));
   $("noWeeks").addEventListener("click", () => setAllWeeks(false));
   $("clear").addEventListener("click", () => setWords([]));
