@@ -410,9 +410,36 @@ function stopSpeaking() {
 // ---------- Test runner ----------
 
 let running = false;
+let paused = false;
 let timer = null;
+let wakeUp = null; // ends the current wait early on pause or stop
+let resume = null; // lets the test carry on after a pause
+let progress = "";
 
-const wait = (ms) => new Promise((resolve) => { timer = setTimeout(resolve, ms); });
+const wait = (ms) => new Promise((resolve) => {
+  wakeUp = resolve;
+  timer = setTimeout(resolve, ms);
+});
+
+function interrupt() {
+  clearTimeout(timer);
+  if (wakeUp) wakeUp();
+  stopSpeaking();
+}
+
+// If the test was paused, waits for Resume (or Stop) and returns true.
+async function heldByPause() {
+  if (!paused) return false;
+  await new Promise((resolve) => { resume = resolve; });
+  return true;
+}
+
+function syncButtons() {
+  $("start").disabled = running;
+  $("pause").disabled = !running;
+  $("stop").disabled = !running;
+  $("pause").textContent = paused ? "Resume" : "Pause";
+}
 
 function renderAnswers(order) {
   const list = $("answers");
@@ -435,6 +462,8 @@ async function runTest() {
   }
 
   running = true;
+  paused = false;
+  syncButtons();
   let order = shuffle(words);
   const count = parseInt($("count").value, 10);
   if (count > 0 && count < order.length) order = order.slice(0, count);
@@ -442,26 +471,53 @@ async function runTest() {
   renderAnswers(order);
   const gapMs = Math.max(MIN_GAP_SECONDS, parseInt($("gap").value, 10) || DEFAULT_GAP_SECONDS) * 1000;
 
-  for (let i = 0; i < order.length && running; i++) {
-    const label = `Word ${i + 1} of ${order.length}`;
-    setStatus(`${label}…`);
+  // A pause while a word is being read re-reads that word on Resume.
+  // A pause during the writing gap moves on to the next word.
+  let i = 0;
+  while (running && i < order.length) {
+    progress = `Word ${i + 1} of ${order.length}`;
+    setStatus(`${progress}…`);
     await say(`Number ${i + 1}. ${order[i]}.`);
+    if (await heldByPause()) continue;
     if (!running) break;
     await wait(REPEAT_PAUSE_MS);
-    await say(`${order[i]}.`);
+    if (await heldByPause()) continue;
     if (!running) break;
-    setStatus(`${label}: write it down`);
+    await say(`${order[i]}.`);
+    if (await heldByPause()) continue;
+    if (!running) break;
+    setStatus(`${progress}: write it down`);
     if (i < order.length - 1) await wait(gapMs);
+    i++;
+    await heldByPause();
   }
 
   if (running) setStatus("Test finished. Check the answer key below.");
   running = false;
+  paused = false;
+  syncButtons();
+}
+
+function togglePause() {
+  if (!running) return;
+  if (paused) {
+    paused = false;
+    syncButtons();
+    if (resume) resume();
+    return;
+  }
+  paused = true;
+  syncButtons();
+  interrupt();
+  setStatus(`Paused at ${progress.toLowerCase()}. Press Resume to carry on.`);
 }
 
 function stopTest() {
   running = false;
-  clearTimeout(timer);
-  stopSpeaking();
+  paused = false;
+  interrupt();
+  if (resume) resume();
+  syncButtons();
   setStatus("Stopped.");
 }
 
@@ -495,6 +551,7 @@ function init() {
     stopSpeaking();
     runTest();
   });
+  $("pause").addEventListener("click", togglePause);
   $("stop").addEventListener("click", stopTest);
   $("voice").addEventListener("change", () => {
     try { localStorage.setItem(VOICE_KEY, $("voice").value); } catch (e) { /* storage unavailable */ }

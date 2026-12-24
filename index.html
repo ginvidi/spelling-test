@@ -24,11 +24,7 @@
   <main>
     <section class="card">
       <h1>Year 3 Spelling Test</h1>
-      <p id="status" class="status" aria-live="polite">Press Start. Each word is read twice, in a random order.</p>
-      <div class="actions">
-        <button id="start" type="button">Start test</button>
-        <button id="stop" type="button" class="secondary">Stop</button>
-      </div>
+      <p class="hint">Load some words, then press Start. Each word is read twice, in a random order.</p>
     </section>
 
     <section class="card">
@@ -44,7 +40,11 @@
       <div class="actions">
         <button id="load" type="button">Load (replace)</button>
         <button id="add" type="button" class="secondary">Add to my list</button>
+        <button id="start" type="button">Start test</button>
+        <button id="pause" type="button" class="secondary" disabled>Pause</button>
+        <button id="stop" type="button" class="secondary" disabled>Stop</button>
       </div>
+      <p id="status" class="status" aria-live="polite">Press Start when you're ready.</p>
     </section>
 
     <section class="card">
